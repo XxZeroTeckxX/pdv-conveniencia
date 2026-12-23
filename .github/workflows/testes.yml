@@ -1,0 +1,58 @@
+name: Testes
+
+# O PDV roda em Windows. Cada mudança passa aqui pela mesma verificação que antecede uma versão,
+# num Windows limpo. As medições de desempenho ficam de fora: elas comparam tempos de uma mesma
+# máquina e rodam com `npm run perf`.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Um envio novo cancela a rodada anterior só em pull requests. Na principal, toda rodada termina.
+concurrency:
+  group: testes-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Dependências
+        run: npm ci
+
+      - name: Formatação
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tipos
+        run: npm run typecheck
+
+      - name: Serviço do Windows em C#
+        run: npm run build:service
+
+      # No cmd, e não no pwsh: o PowerShell 7 passa os módulos dele para o PowerShell 5.1 dos testes.
+      # Um teste fica de fora: ele confere a recusa numa conta sem administrador, e a daqui é.
+      # A máquina é compartilhada e às vezes lenta, então cada teste tem uma segunda tentativa.
+      - name: Testes, incluindo as telas no Edge e o app em Electron
+        shell: cmd
+        run: >-
+          npx vitest run --testTimeout=90000 --retry=1
+          --exclude "**/*-performance.slow.test.ts" --exclude "**/node_modules/**"
+          -t "^(?!.*um passo do icacls que falha para o script)"
