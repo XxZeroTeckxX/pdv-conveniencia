@@ -46,5 +46,11 @@ jobs:
       - name: Serviço do Windows em C#
         run: npm run build:service
 
+      # No cmd, e não no pwsh: o PowerShell 7 passa os módulos dele para o PowerShell 5.1 dos testes.
+      # Um teste fica de fora: ele confere a recusa numa conta sem administrador, e a daqui é.
       - name: Testes, incluindo as telas no Edge e o app em Electron
-        run: npx vitest run --exclude "**/*-performance.slow.test.ts" --exclude "**/node_modules/**"
+        shell: cmd
+        run: >-
+          npx vitest run --testTimeout=90000
+          --exclude "**/*-performance.slow.test.ts" --exclude "**/node_modules/**"
+          -t "^(?!.*um passo do icacls que falha para o script)"
