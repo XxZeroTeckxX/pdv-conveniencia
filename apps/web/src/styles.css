@@ -1,0 +1,1692 @@
+/* Visual do PDV: a etiqueta de preço da gôndola. O amarelo marca só o que importa
+   (o total da venda, o vendido do dia, a tela aberta no menu); o resto é branco, tinta e
+   letra grande, para ler de pé no balcão. Sem dependências e sem internet: a letra é a do
+   Windows. */
+:root {
+  color-scheme: light;
+  --ink: #1c1a17;
+  --ink-hover: #38342e;
+  --soft: #5d5a54;
+  --line: #e2e0db;
+  --field: #a9a59d;
+  --ground: #f5f5f3;
+  --paper: #ffffff;
+  --tag: #ffd21f;
+  --tag-line: #e3b400;
+  --tag-soft: #4b4210;
+  --pick: #fff6cc;
+  --red: #b3231a;
+  --red-bg: #fdecea;
+  --orange: #934200;
+  --orange-bg: #fff0e0;
+  --green: #17703a;
+  --green-bg: #e6f4ea;
+  --focus: #1b6fe0;
+  --rail: 96px;
+  --display: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--ground);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Tela mínima de 1024 px menos a barra de rolagem vertical do
+   Windows (15 a 17 px): com 1024 aqui, toda página comprida ganhava rolagem para o lado
+. No app do caixa fora de tela cheia, a janela mínima de 1024 px conta a moldura:
+   a página fica com uns 1008 px, menos a barra, 991. */
+body {
+  margin: 0;
+  min-width: 980px;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font: 700 1.75rem/1.15 var(--display);
+  letter-spacing: -0.01em;
+}
+
+h2,
+h3 {
+  font: 650 1.12rem/1.3 var(--display);
+}
+
+small {
+  font-size: 0.86rem;
+}
+
+.soft {
+  color: var(--soft);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------- Moldura */
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Com alguém dentro: o menu ocupa a altura toda à esquerda; avisos e tela, à direita. */
+.app:has(> .rail) {
+  display: grid;
+  grid-template-columns: var(--rail) minmax(0, 1fr);
+  grid-template-rows: repeat(8, auto) minmax(0, 1fr);
+}
+
+.app:has(> .rail) > * {
+  grid-column: 2;
+}
+
+.app > .rail {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  align-self: start;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 8px;
+  background: var(--paper);
+  border-right: 1px solid var(--line);
+}
+
+.app:has(> .rail) > .content {
+  grid-row: -2 / -1;
+}
+
+.rail a {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-height: 70px;
+  padding: 6px 2px;
+  border-radius: 14px;
+  color: var(--soft);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.rail a:hover {
+  background: var(--ground);
+  color: var(--ink);
+}
+
+.rail a.active {
+  background: var(--tag);
+  color: var(--ink);
+}
+
+.rail .rail-gap {
+  flex: 1;
+}
+
+/* O nome de quem está usando: até duas linhas, em vez de cobrir a tela. */
+.rail button.link {
+  flex: none;
+  font-size: 0.84rem;
+  line-height: 1.25;
+}
+
+.rail-name {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.icon {
+  width: 27px;
+  height: 27px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 26px 40px;
+}
+
+/* A coluna da página não cresce com o conteúdo: tabela larga rola no próprio cartão
+   (.table-scroll), não a página inteira. */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+/* Página comprida com "Salvar" no alto: o botão continua à vista ao rolar. */
+.page-head.sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin-top: -10px;
+  padding-block: 10px;
+  background: var(--ground);
+}
+
+.page-head.sticky > p {
+  flex-basis: 100%;
+}
+
+/* O campo que o Tab, o Enter ou o erro traz à vista para embaixo do cabeçalho, e não atrás
+   dele. */
+html:has(.page-head.sticky) {
+  scroll-padding-block: 140px 20px;
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.cols.narrow-first {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+}
+
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.stack.tight {
+  gap: 8px;
+}
+
+.centered {
+  text-align: center;
+  padding: 48px;
+}
+
+/* ------------------------------------------------------------------- Avisos no alto */
+
+.environment-banner {
+  padding: 3px 16px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--soft);
+}
+
+.connection-banner,
+.reminder-banner {
+  padding: 11px 26px;
+  background: var(--orange-bg);
+  color: var(--orange);
+}
+
+.connection-banner.offline {
+  background: var(--red);
+  color: #ffffff;
+}
+
+.connection-banner.connecting {
+  background: var(--line);
+  color: var(--ink);
+}
+
+.reminder-banner a {
+  color: inherit;
+  font-weight: 600;
+}
+
+.cash-banner {
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+/* --------------------------------------------------------------------------- Botões */
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #cfccc5;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled),
+.button:hover {
+  border-color: var(--ink);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button.primary,
+.button.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+button.primary:hover:not(:disabled),
+.button.primary:hover {
+  background: var(--ink-hover);
+}
+
+button.danger {
+  background: var(--red);
+  border-color: var(--red);
+  color: #ffffff;
+}
+
+button.big,
+.button.big {
+  min-height: 58px;
+  padding: 0 26px;
+  font-size: 1.12rem;
+}
+
+button.link {
+  min-height: 32px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.actions,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.7em;
+  padding: 1px 6px;
+  border: 1px solid #cfccc5;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    600 0.8rem/1.4 'Segoe UI',
+    sans-serif;
+  text-align: center;
+}
+
+/* -------------------------------------------------------------------------- Campos */
+
+input:not([type='checkbox'], [type='radio'], [type='file']),
+select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--field);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+input::placeholder {
+  color: #77736b;
+}
+
+/* O campo que precisa de conserto, apontado pela mensagem. */
+input[aria-invalid='true']:not([type='checkbox']) {
+  border-color: var(--red);
+  background: var(--red-bg);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+
+/* A coluna pode encolher até a largura do formulário: um campo com texto longo não estica
+   a janela para o lado nem cobre o vizinho. */
+.form,
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  align-items: end;
+}
+
+.fields .wide {
+  grid-column: 1 / -1;
+}
+
+.form label,
+.fields label,
+.fees label,
+.toolbar label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.form label.inline,
+.fields label.inline,
+label.inline,
+.inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 500;
+}
+
+.form-error {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.form-ok {
+  color: var(--green);
+  font-weight: 600;
+}
+
+.field-hint {
+  font-size: 0.86rem;
+  font-weight: 400;
+  color: var(--soft);
+}
+
+.field-warning {
+  color: var(--orange);
+  font-weight: 600;
+}
+
+.date-input {
+  width: 8.5em;
+}
+
+/* ------------------------------------------------------------- Cartão, abas e filtros */
+
+.card {
+  padding: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+/* Cartão só com tabela: a tabela já tem o próprio respiro. */
+.card.flush {
+  padding: 4px 12px;
+}
+
+.card > h2 + *,
+.card > h3 + * {
+  margin-top: 10px;
+}
+
+.card:not(.form) > .actions,
+.card:not(.form) > .table + p,
+.card:not(.form) > .kv + p,
+.card:not(.form) > .actions + .soft {
+  margin-top: 14px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.card-header > .actions {
+  flex-wrap: nowrap;
+}
+
+/* O cartão que é uma linha só: o botão fica na altura do título. */
+.card.card-header > * {
+  margin-top: 0;
+}
+
+/* O bloco amarelo: um por tela, no que mais importa. */
+.tag {
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: var(--tag);
+}
+
+.tag .soft {
+  color: var(--tag-soft);
+}
+
+/* Verde sobre amarelo fica fraco. */
+.login .form-ok,
+.tag .form-ok {
+  color: var(--ink);
+}
+
+.price {
+  font: 700 3.9rem/1 var(--display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.price.medium {
+  font-size: 3rem;
+}
+
+.price.small {
+  font-size: 2.1rem;
+}
+
+.price small {
+  margin-right: 7px;
+  font-size: 0.36em;
+  font-weight: 600;
+  letter-spacing: 0;
+  vertical-align: 1.35em;
+}
+
+.kv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.kv:last-child {
+  border-bottom: 0;
+}
+
+.kv strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.tag .kv {
+  border-color: var(--tag-line);
+}
+
+.kv small {
+  display: block;
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.kv button.link {
+  font-size: 0.95rem;
+}
+
+.kv.strong {
+  font-weight: 650;
+}
+
+/* Lançamento desfeito: fica na lista, riscado. */
+.kv.undone > strong {
+  color: var(--soft);
+  text-decoration: line-through;
+}
+
+/* Endereço para copiar no outro computador: grande, para ler de longe. */
+.install-address {
+  padding: 14px 18px;
+  background: var(--ground);
+  border-radius: 12px;
+  font-size: 1.25rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+details.card {
+  padding-block: 8px;
+}
+
+details.card[open] {
+  padding-bottom: 16px;
+}
+
+details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sold-note {
+  margin: 10px 0;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tabs a,
+.tabs button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tabs a:hover,
+.tabs button:hover {
+  color: var(--ink);
+}
+
+.tabs a.active,
+.tabs button[aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--tag-line);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chips button {
+  min-height: 40px;
+  border-radius: 99px;
+  font-weight: 500;
+}
+
+.chips button[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+
+.toolbar .grow {
+  flex: 1 1 320px;
+}
+
+/* Um nome de categoria comprido não toma o lugar da busca. */
+.toolbar > select {
+  flex: 0 1 230px;
+  min-width: 0;
+}
+
+/* -------------------------------------------------------------------------- Tabelas */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 11px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+/* Observação comprida sem espaços (a chave da nota do fornecedor) quebra em vez de empurrar o
+   resto da tela para fora; nome de produto sem espaços também. */
+h1,
+h2,
+.long-text,
+.table td.who,
+.table td a,
+.table td strong,
+.table td small,
+.kv small {
+  overflow-wrap: anywhere;
+}
+
+.table td.who {
+  min-width: 6em;
+}
+
+.table thead th {
+  padding-block: 9px;
+  color: var(--soft);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.table tbody tr:last-child > *,
+.table tfoot tr:last-child > * {
+  border-bottom: 0;
+}
+
+.table.compact td {
+  padding-block: 7px;
+}
+
+.table td small {
+  display: block;
+  color: var(--soft);
+  font-weight: 400;
+}
+
+/* O problema da linha aparece na cor dele: a regra acima vencia, e ele saía cinza. */
+.table td small.negative {
+  color: var(--red);
+}
+
+.table td small.field-warning {
+  color: var(--orange);
+  font-weight: 600;
+}
+
+.table tr.inactive td {
+  color: var(--soft);
+}
+
+/* Linha que abre algo: o link do nome cobre a linha inteira. */
+.table tr.opens {
+  position: relative;
+}
+
+.table tr.opens:hover td {
+  background: #faf9f6;
+}
+
+.table tr.opens a.row-link {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.table tr.opens a.row-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.table tr.opens button {
+  position: relative;
+  z-index: 1;
+}
+
+/* Tabela larga demais para a resolução mínima: rola dentro do cartão. */
+.table-scroll {
+  overflow-x: auto;
+}
+
+.money {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* `.table td` alinha à esquerda e é mais específica que `.money`. */
+.table th.money,
+.table td.money {
+  text-align: right;
+}
+
+.negative {
+  color: var(--red);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Continua célula: com flex, a linha da tabela saía do lugar. */
+.table td.row-actions {
+  text-align: right;
+}
+
+.row-actions button {
+  min-height: 38px;
+  padding: 0 12px;
+  font-size: 0.92rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--ground);
+  color: var(--soft);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge.red {
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.badge.orange {
+  background: var(--orange-bg);
+  color: var(--orange);
+}
+
+.badge.green {
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+/* -------------------------------------------------------------------------- Janelas */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(28, 26, 23, 0.55);
+}
+
+.overlay .card {
+  width: min(520px, 100%);
+  max-height: 94vh;
+  overflow: auto;
+  /* O campo em que o cursor entra não fica escondido atrás do pé. */
+  scroll-padding-bottom: 130px;
+}
+
+.overlay .card.wide {
+  width: min(760px, 100%);
+}
+
+/* A mensagem e os botões ficam à vista quando a janela é mais alta que a tela. */
+.dialog-foot {
+  position: sticky;
+  bottom: -20px;
+  display: grid;
+  gap: 12px;
+  margin: 0 -20px -20px;
+  padding: 10px 20px 20px;
+  background: var(--paper);
+}
+
+/* --------------------------------------------------------------------------- Entrar */
+
+/* A sessão caiu com algo por salvar: a tela espera, escondida, atrás do PIN. */
+.app:has(> .login.waiting) {
+  display: flex;
+}
+
+.app:has(> .login.waiting) > .rail,
+.app:has(> .login.waiting) > .rail ~ :not(.login) {
+  display: none;
+}
+
+.login {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  background: var(--tag);
+}
+
+.login-box {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.login-box h1 {
+  font-size: 2.3rem;
+}
+
+.login-box .form-ok {
+  max-width: 560px;
+  text-wrap: balance;
+}
+
+.login .card {
+  width: min(520px, 100%);
+  border: 0;
+}
+
+.user-picker,
+.pin-area,
+.pinpad {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+
+.user-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.user-button {
+  min-width: 140px;
+  max-width: 100%;
+  min-height: 58px;
+  overflow-wrap: anywhere;
+  font-size: 1.12rem;
+}
+
+.user-button.selected {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.pinpad-dots {
+  display: flex;
+  gap: 14px;
+}
+
+.pinpad-dots .dot {
+  width: 17px;
+  height: 17px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.pinpad-dots .dot.filled {
+  background: var(--ink);
+}
+
+.pinpad-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 92px);
+  gap: 10px;
+}
+
+.pinpad-key {
+  min-height: 70px;
+  font-size: 1.5rem;
+}
+
+.pinpad-key.secondary {
+  font-size: 1rem;
+}
+
+/* --------------------------------------------------------------------------- Início */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 24px;
+  align-items: end;
+  padding: 26px 28px;
+}
+
+.todo {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.todo li {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.todo li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.todo .count {
+  font: 700 1.7rem/1 var(--display);
+  text-align: center;
+}
+
+.todo .count.red {
+  color: var(--red);
+}
+
+.todo .count.orange {
+  color: var(--orange);
+}
+
+.todo small {
+  display: block;
+  color: var(--soft);
+}
+
+/* --------------------------------------------------------------------------- Vender */
+
+.sale {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.sale-main,
+.sale-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  min-width: 0;
+}
+
+input.scan-input:not([type='checkbox']),
+.sale-scan input:not([type='checkbox']) {
+  width: 100%;
+  min-height: 62px;
+  padding: 0 20px;
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
+  font-size: 1.35rem;
+}
+
+.scan-input:focus,
+.sale-scan input:not([type='checkbox']):focus {
+  outline: 4px solid var(--tag);
+  outline-offset: 0;
+}
+
+.sale-scan input:disabled {
+  border-color: var(--line);
+}
+
+.sale-empty {
+  padding: 56px 0;
+  text-align: center;
+  font-size: 1.15rem;
+}
+
+/* Muitos produtos: a lista rola dentro do cartão, com o campo, o total e os botões à vista
+. O cabeçalho e os combos ficam nas pontas. */
+.card.sale-box {
+  max-height: max(270px, calc(100vh - 300px));
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #b9b5ac transparent;
+  padding-block: 0;
+}
+
+.sale-box thead,
+.sale-box tfoot.fixed {
+  position: sticky;
+  z-index: 1;
+  background: var(--paper);
+}
+
+.sale-box thead {
+  top: 0;
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.sale-box tfoot.fixed {
+  bottom: 0;
+}
+
+.sale-cart td {
+  padding-block: 13px;
+  font-size: 1.05rem;
+}
+
+.sale-cart tbody tr {
+  cursor: pointer;
+}
+
+.sale-cart tr.selected td {
+  background: var(--pick);
+}
+
+/* O espaço vem do texto: quando a etiqueta desce de linha, fica alinhada com o nome. */
+.sale-cart .badge {
+  margin-right: 6px;
+}
+
+.sale-cart .sale-combo td {
+  color: var(--green);
+  font-weight: 600;
+  border-bottom: 0;
+  border-top: 1px solid var(--line);
+}
+
+.sale-keys button {
+  min-height: 42px;
+  padding: 0 12px;
+  font-weight: 500;
+}
+
+.sale-empty button {
+  margin-top: 18px;
+  font-size: 1rem;
+}
+
+.sale-aside-list ul {
+  display: grid;
+  gap: 14px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sale-aside-list li {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.sale-aside-list li > p:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sale-aside-list li button {
+  min-height: 42px;
+}
+
+/* As formas de pagamento quebram linha e, no limite, a lista rola dentro do cartão: com nº
+   grande e pagamento dividido, o cartão passava da borda na tela mínima. */
+.sale-recent {
+  overflow-x: auto;
+}
+
+.sale-recent .table td {
+  padding: 8px 4px;
+  font-size: 0.95rem;
+}
+
+.sale-recent > p {
+  margin-top: 10px;
+}
+
+.sale-payment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.sale-payment-input {
+  display: grid;
+  gap: 5px;
+  font-weight: 600;
+}
+
+.sale-payment-input input:not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  font-size: 1.4rem;
+}
+
+.sale-methods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sale-methods button {
+  justify-content: space-between;
+  min-height: 56px;
+  text-align: left;
+}
+
+.sale-methods .amount {
+  display: block;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sale-change {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sale-change strong {
+  font: 700 2rem/1.1 var(--display);
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+
+.sale-change.missing strong {
+  color: var(--ink);
+}
+
+.sale-change-big strong {
+  font-size: 3.4rem;
+}
+
+.sale-receipt {
+  display: grid;
+  gap: 12px;
+}
+
+.sale-search input:not([type='checkbox']) {
+  width: 100%;
+}
+
+.sale-search-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: min(360px, 46vh);
+  overflow-y: auto;
+}
+
+.sale-search-results li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.sale-search-results li.selected {
+  background: var(--pick);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- Caixa e pagamentos */
+
+.fees {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.fees input:not([type='checkbox']) {
+  width: 100%;
+  min-width: 0;
+}
+
+.fees-box {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.fees-box legend {
+  padding: 0 0 6px;
+  font-weight: 600;
+}
+
+.fees-box > .field-warning {
+  margin-top: 10px;
+}
+
+.cash-count input:not([type='checkbox']) {
+  width: 7em;
+}
+
+.open-cash {
+  max-width: 480px;
+}
+
+.return-form td input:not([type='checkbox']) {
+  width: 6em;
+}
+
+/* Nome comprido sem espaços: a janela abria rolada para o lado, sem título nem botões. */
+.return-form td:first-child {
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ Produtos e entrada */
+
+.card > .fields + h2 {
+  margin-top: 24px;
+}
+
+.code-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 84px;
+  gap: 8px 10px;
+  align-items: end;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.code-row label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.code-row .wide {
+  grid-column: 1 / -1;
+}
+
+.code-row .wide-end {
+  grid-column: 2 / -1;
+}
+
+.code-row p:empty {
+  display: none;
+}
+
+/* "Tirar" fica ao lado das Unidades, mas o Tab só chega nele depois dos campos. */
+.code-row > button {
+  grid-area: 1 / 3;
+}
+
+.entry-lines input:not([type='checkbox']) {
+  width: 100%;
+}
+
+.entry-lines th:nth-child(2) {
+  width: 104px;
+}
+
+.entry-lines th:nth-child(3) {
+  width: 136px;
+}
+
+.entry-lines th:nth-child(4) {
+  width: 122px;
+}
+
+.entry-lines th:nth-child(5) {
+  width: 160px;
+}
+
+.entry-lines th:last-child {
+  width: 58px;
+}
+
+.entry-lines button.link {
+  font-size: 0.92rem;
+}
+
+/* A linha que o leitor acabou de mexer, para achar numa nota comprida. */
+.entry-lines tr {
+  scroll-margin-block: 16px;
+}
+
+.entry-lines tr.selected td {
+  background: var(--pick);
+}
+
+/* O aviso do custo espera a pessoa sair do campo ("38" ainda pode virar "3,80") e o clique que
+   a tirou de lá terminar: a linha que crescia na hora punha o botão embaixo do ponteiro. */
+.entry-lines .field-warning {
+  overflow: hidden;
+  animation: late-notice 0s 0.6s both;
+}
+
+@keyframes late-notice {
+  from {
+    max-height: 0;
+  }
+
+  to {
+    max-height: none;
+  }
+}
+
+.entry-lines tr:has([data-field='cost']:focus, [data-field='total']:focus) .field-warning {
+  display: none;
+}
+
+/* Trazido à vista, o aviso vem com o título do cartão. */
+.missed {
+  scroll-margin-block: 70px 16px;
+}
+
+.entry-choices button.selected {
+  border-color: var(--ink);
+  background: var(--pick);
+}
+
+.entry-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 18px;
+  align-items: end;
+}
+
+.entry-foot label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.entry-total {
+  line-height: 58px;
+  font-size: 1.25rem;
+}
+
+.combo-group {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.combo-group legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+
+.combo-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.combo-units:not([type='checkbox']) {
+  width: 5em;
+}
+
+.combo-products {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.combo-products li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.combo-products li,
+.combo-group button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.saving {
+  font: 700 1.5rem/1.2 var(--display);
+}
+
+/* ------------------------------------------------------------------------ Relatórios */
+
+.waterfall {
+  display: grid;
+}
+
+.waterfall > div {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 100px;
+  gap: 14px;
+  align-items: center;
+  padding: 9px 0;
+}
+
+.waterfall i {
+  display: block;
+  height: 26px;
+  min-width: 2px;
+  border-radius: 5px;
+  background: #d9d6cf;
+}
+
+.waterfall .minus i {
+  background: #b9b5ac;
+}
+
+.waterfall .total i {
+  background: var(--tag-line);
+}
+
+.waterfall .result {
+  margin-top: 6px;
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.waterfall .result i {
+  background: var(--ink);
+}
+
+.waterfall strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Título de coluna que ordena a tabela. */
+.table th button {
+  min-height: 0;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.table th[aria-sort] button {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sales-period .bar-cell {
+  width: 24%;
+}
+
+.bar {
+  display: block;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--tag-line);
+}
+
+/* --------------------------------------------------------------------------- Ajustes */
+
+.settings {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 26px;
+  align-items: start;
+}
+
+.settings-menu {
+  display: grid;
+  gap: 2px;
+}
+
+.settings-menu a,
+.settings-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.settings-menu a:hover,
+.settings-menu button:hover {
+  background: var(--line);
+}
+
+.settings-menu a.active {
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-weight: 650;
+}
+
+.settings-menu button {
+  margin-top: 12px;
+}
+
+/* Número no meio da frase ("Avisar [7] dias antes") e PIN digitado. */
+input.short:not([type='checkbox']) {
+  width: 84px;
+}
+
+input.pin:not([type='checkbox']) {
+  width: 160px;
+}
+
+.store-hours td:first-child {
+  width: 150px;
+}
+
+.store-hours input[type='time'],
+.time-item input[type='time'] {
+  width: 116px;
+}
+
+/* Os horários que não cabem na linha descem. */
+.times {
+  flex-wrap: wrap;
+}
+
+.time-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.time-item button {
+  min-height: 40px;
+  padding: 0 10px;
+}
+
+/* ----------------------------------------------------------------------------- Ajuda */
+
+.help-grid {
+  columns: 2;
+  column-gap: 18px;
+}
+
+.help-grid section {
+  margin-bottom: 18px;
+  break-inside: avoid;
+}
+
+.help-grid ul,
+.help-grid ol {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+}
+
+.help-grid li {
+  margin-bottom: 5px;
+}
+
+/* ------------------------------------------------------------------------- Impressão */
+
+/* A Ajuda impressa para ficar ao lado do caixa: só o texto, sem menu, avisos nem botões. */
+@media print {
+  .rail,
+  .no-print,
+  .environment-banner,
+  .connection-banner,
+  .reminder-banner,
+  .cash-banner {
+    display: none !important;
+  }
+
+  .app:has(> .rail) {
+    display: block;
+  }
+
+  body {
+    background: #fff;
+    font-size: 11pt;
+  }
+
+  .content,
+  .page {
+    padding: 0;
+  }
+}

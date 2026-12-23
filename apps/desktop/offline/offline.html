@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'"
+    />
+    <title>PDV Conveniência: sem conexão</title>
+    <link rel="stylesheet" href="offline.css" />
+  </head>
+  <body>
+    <main class="card" role="alert">
+      <h1>Sem conexão com o servidor</h1>
+      <p class="status">Tentando de novo sozinho <span id="tentativa"></span></p>
+      <p class="problem" id="problema" hidden></p>
+      <h2>Confira:</h2>
+      <ul>
+        <li>o outro computador está ligado;</li>
+        <li>os cabos de rede dos dois estão no lugar.</li>
+      </ul>
+      <p>Não precisa fechar nada: o sistema abre assim que o servidor responder.</p>
+      <p class="details">
+        Procurando em <strong id="tentou">—</strong><br />
+        <span id="origem"></span> <code id="config"></code>
+      </p>
+    </main>
+    <script src="offline.js"></script>
+  </body>
+</html>

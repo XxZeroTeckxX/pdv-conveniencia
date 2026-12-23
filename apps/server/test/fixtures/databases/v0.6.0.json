@@ -1,0 +1,20 @@
+{
+  "appVersion": "0.6.0",
+  "schemaVersion": 4,
+  "counts": {
+    "audit_log": 7,
+    "auth_sessions": 1,
+    "categories": 12,
+    "meta": 3,
+    "price_history": 4,
+    "product_codes": 4,
+    "products": 3,
+    "schema_migrations": 4,
+    "settings": 2,
+    "stock_adjustments": 2,
+    "stock_entries": 3,
+    "stock_lots": 5,
+    "stock_movements": 10,
+    "users": 3
+  }
+}

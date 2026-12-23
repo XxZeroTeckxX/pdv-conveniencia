@@ -1,0 +1,14 @@
+{
+  "name": "@pdv/domain",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Regras puras do PDV: dinheiro, quantidade, datas (sem Node, sem banco, sem rede)",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

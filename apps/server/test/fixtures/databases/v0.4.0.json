@@ -1,0 +1,12 @@
+{
+  "appVersion": "0.4.0",
+  "schemaVersion": 2,
+  "counts": {
+    "audit_log": 4,
+    "auth_sessions": 1,
+    "meta": 3,
+    "schema_migrations": 2,
+    "settings": 2,
+    "users": 3
+  }
+}

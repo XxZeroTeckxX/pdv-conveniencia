@@ -1,0 +1,16 @@
+{
+  "appVersion": "0.5.0",
+  "schemaVersion": 3,
+  "counts": {
+    "audit_log": 5,
+    "auth_sessions": 1,
+    "categories": 12,
+    "meta": 3,
+    "price_history": 3,
+    "product_codes": 4,
+    "products": 3,
+    "schema_migrations": 3,
+    "settings": 2,
+    "users": 3
+  }
+}

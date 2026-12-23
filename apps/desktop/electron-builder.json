@@ -1,0 +1,29 @@
+{
+  "$schema": "https://raw.githubusercontent.com/electron-userland/electron-builder/master/packages/app-builder-lib/scheme.json",
+  "appId": "br.local.pdv-conveniencia.caixa",
+  "productName": "PDV Conveniência",
+  "executableName": "PDV-Conveniencia",
+  "electronVersion": "45.8.2",
+  "directories": {
+    "output": "../../release/caixa"
+  },
+  "files": ["dist/**/*", "package.json"],
+  "asar": true,
+  "npmRebuild": false,
+  "publish": null,
+  "win": {
+    "target": [{ "target": "nsis", "arch": ["x64"] }],
+    "artifactName": "PDV-Conveniencia-Caixa-Setup-v${version}.${ext}"
+  },
+  "nsis": {
+    "oneClick": true,
+    "perMachine": false,
+    "allowElevation": false,
+    "deleteAppDataOnUninstall": false,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "PDV Conveniência",
+    "runAfterFinish": true,
+    "include": "build/instalador.nsh"
+  }
+}

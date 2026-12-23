@@ -1,0 +1,47 @@
+{
+  "name": "pdv-conveniencia",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Sistema de controle de vendas, estoque e lucro para loja de conveniência",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=26.0.0 <27.0.0"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.ts",
+    "build": "npm run build -w @pdv/web",
+    "start:dev": "node apps/server/src/main.ts --config config/dev.json",
+    "cli:dev": "node apps/server/src/cli.ts --config config/dev.json",
+    "seed:dev": "node apps/server/src/cli.ts --config config/dev.json seed",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "typecheck": "node scripts/typecheck.ts",
+    "test": "vitest run --exclude \"**/*-performance.slow.test.ts\" --exclude \"**/node_modules/**\" && vitest run --no-file-parallelism performance.slow",
+    "perf": "node scripts/perf.ts",
+    "test:fast": "vitest run --exclude \"**/*.slow.test.ts\" --exclude \"**/node_modules/**\"",
+    "test:watch": "vitest",
+    "check:fast": "npm run format:check && npm run lint && npm run typecheck && npm run test:fast",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test",
+    "release": "node scripts/release.ts",
+    "release:deps": "node scripts/fetch-release-deps.ts",
+    "build:service": "node scripts/build-service.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "playwright-core": "1.66.1",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  }
+}

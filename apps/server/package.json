@@ -1,0 +1,15 @@
+{
+  "name": "@pdv/server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Servidor do PDV: API, banco SQLite, migrações e agendador",
+  "type": "module",
+  "dependencies": {
+    "@fastify/cookie": "11.1.6",
+    "@fastify/static": "11.0.0",
+    "@pdv/domain": "*",
+    "fastify": "5.12.10",
+    "fflate": "0.8.4",
+    "zod": "4.6.7"
+  }
+}

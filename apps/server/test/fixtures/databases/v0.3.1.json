@@ -1,0 +1,8 @@
+{
+  "appVersion": "0.3.1",
+  "schemaVersion": 1,
+  "counts": {
+    "meta": 3,
+    "schema_migrations": 1
+  }
+}

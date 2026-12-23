@@ -1,0 +1,17 @@
+{
+  "name": "@pdv/desktop",
+  "version": "0.0.0",
+  "private": true,
+  "description": "App do caixa do PDV Conveniência: janela dedicada que abre a interface do servidor",
+  "type": "module",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node build.ts",
+    "dist": "node build.ts && electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "@pdv/domain": "*",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "appVersion": "0.8.0",
+  "schemaVersion": 6,
+  "counts": {
+    "audit_log": 11,
+    "auth_sessions": 1,
+    "cash_movements": 5,
+    "cash_sessions": 2,
+    "categories": 12,
+    "meta": 3,
+    "price_history": 4,
+    "product_codes": 4,
+    "products": 3,
+    "sale_items": 2,
+    "sale_payments": 2,
+    "sales": 1,
+    "schema_migrations": 6,
+    "settings": 2,
+    "stock_adjustments": 2,
+    "stock_entries": 3,
+    "stock_lots": 5,
+    "stock_movements": 12,
+    "users": 3
+  }
+}

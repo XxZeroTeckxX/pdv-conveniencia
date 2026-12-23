@@ -1,0 +1,67 @@
+:root {
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.45;
+  color: #1c1a17;
+  background: #f5f5f3;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+/* O mesmo cartão das telas do sistema. */
+.card {
+  width: min(680px, 90vw);
+  padding: 32px 36px;
+  background: #ffffff;
+  border: 1px solid #e2e0db;
+  border-radius: 18px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font:
+    700 1.9rem/1.15 'Segoe UI Variable Display',
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.status {
+  display: inline-block;
+  margin: 0 0 18px;
+  padding: 6px 14px;
+  background: #ffd21f;
+  border-radius: 999px;
+  font-weight: 650;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+ul {
+  margin: 6px 0 20px;
+  padding-left: 1.2em;
+}
+
+.problem {
+  padding: 10px 14px;
+  background: #fff0e0;
+  border-radius: 10px;
+  color: #934200;
+}
+
+.details {
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid #e2e0db;
+  color: #5d5a54;
+  font-size: 0.86rem;
+}

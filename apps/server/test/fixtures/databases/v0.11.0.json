@@ -1,0 +1,33 @@
+{
+  "appVersion": "0.11.0",
+  "schemaVersion": 8,
+  "counts": {
+    "audit_log": 14,
+    "auth_sessions": 1,
+    "cash_movements": 5,
+    "cash_sessions": 2,
+    "categories": 12,
+    "meta": 3,
+    "price_history": 4,
+    "product_codes": 4,
+    "products": 3,
+    "promotion_group_products": 3,
+    "promotion_groups": 3,
+    "promotions": 2,
+    "return_items": 3,
+    "return_refunds": 3,
+    "returns": 2,
+    "sale_items": 4,
+    "sale_payments": 3,
+    "sale_promotion_items": 2,
+    "sale_promotions": 1,
+    "sales": 2,
+    "schema_migrations": 8,
+    "settings": 2,
+    "stock_adjustments": 2,
+    "stock_entries": 3,
+    "stock_lots": 5,
+    "stock_movements": 17,
+    "users": 3
+  }
+}

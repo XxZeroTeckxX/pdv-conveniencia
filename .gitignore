@@ -1,0 +1,45 @@
+# Dependências e saídas de build
+node_modules/
+dist/
+out/
+release/
+coverage/
+*.tsbuildinfo
+
+# Binários baixados para a release (conferidos por SHA-256)
+/.cache/
+
+# Dados locais: NUNCA versionar (banco, backups, logs de execução)
+/.data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+
+# Segredos
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+secrets/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema operacional e editores
+Thumbs.db
+desktop.ini
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+
+# Bancos de exemplo por versão, para o teste de migração
+!apps/server/test/fixtures/databases/*.sqlite

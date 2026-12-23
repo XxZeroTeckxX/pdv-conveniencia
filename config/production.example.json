@@ -1,0 +1,7 @@
+{
+  "environment": "production",
+  "host": "0.0.0.0",
+  "port": 8470,
+  "dataDir": "C:\\ProgramData\\PDV-Conveniencia",
+  "allowSeed": false
+}
