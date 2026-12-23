@@ -325,12 +325,13 @@ describe('o período escolhido (Edge)', () => {
         await page.getByRole('link', { name: 'Vendas por dia', exact: true }).click();
         expect(await lit(page)).toEqual(['Esta semana']);
         await button(page, 'Hoje').click();
-        expect(await lit(page)).toEqual(['Hoje']);
+        // O período mora no endereço: a tela acende o botão novo logo depois do clique, e não nele.
+        await expect.poll(() => lit(page), SOON).toEqual(['Hoje']);
         await page.goBack();
         await expect.poll(() => lit(page), SOON).toEqual(['Esta semana']);
         await page.goto(`${address}/caixa/anteriores`);
         await button(page, 'Esta semana').click();
-        expect(await lit(page)).toEqual(['Esta semana']);
+        await expect.poll(() => lit(page), SOON).toEqual(['Esta semana']);
       },
       (ctx) => {
         ctx.clock.time = new Date('2026-12-21T21:00:00.000Z'); // segunda, às 18:00
@@ -347,7 +348,7 @@ describe('o período escolhido (Edge)', () => {
       await page.getByText('A data "31/02/2026" não existe. Use dd/mm/aaaa.').waitFor();
       await page.getByText('Mostrando 01/12/2026 a 20/12/2026').waitFor();
       await button(page, 'Este mês').click();
-      expect(await page.getByText('não existe').count()).toBe(0);
+      await expect.poll(() => page.getByText('não existe').count(), SOON).toBe(0);
       await button(page, 'Escolher datas').click();
       await page.getByLabel('De', { exact: true }).fill('10/12');
       await page.getByLabel('até').fill('15/12');

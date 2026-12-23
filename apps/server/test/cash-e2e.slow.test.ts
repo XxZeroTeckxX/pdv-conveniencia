@@ -289,6 +289,8 @@ describe('resposta perdida e rede lenta (Edge)', () => {
     await withStore(async ({ ctx, page }) => {
       const id = open(ctx).session.id;
       await openArea(page, 'Caixa');
+      // A tela termina de abrir antes de a rede cair.
+      await button(page, 'Retirar dinheiro').waitFor();
       const withdraw = async (): Promise<void> => {
         await button(page, 'Retirar dinheiro').click();
         const dialog = page.getByRole('dialog', { name: 'Retirar dinheiro' });
