@@ -1,5 +1,11 @@
 # PDV Conveniência
 
+[![Testes](https://github.com/XxZeroTeckxX/pdv-conveniencia/actions/workflows/testes.yml/badge.svg?branch=main)](https://github.com/XxZeroTeckxX/pdv-conveniencia/actions/workflows/testes.yml)
+[![Varredura de segredos](https://github.com/XxZeroTeckxX/pdv-conveniencia/actions/workflows/segredos.yml/badge.svg?branch=main)](https://github.com/XxZeroTeckxX/pdv-conveniencia/actions/workflows/segredos.yml)
+[![Versão](https://img.shields.io/github/v/release/XxZeroTeckxX/pdv-conveniencia?label=vers%C3%A3o&color=blue)](https://github.com/XxZeroTeckxX/pdv-conveniencia/releases/latest)
+![Node.js 26](https://img.shields.io/badge/Node.js-26-5FA04E?logo=nodedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+
 Sistema completo de caixa, vendas, estoque e lucro para loja de conveniência. Roda na rede
 local, sem depender da internet, com um servidor Windows e um aplicativo dedicado para o caixa.
 
@@ -57,10 +63,27 @@ Três decisões que sustentam o sistema:
 
 Mais detalhes em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
+## Desempenho
+
+Medido no computador de desenvolvimento, com três anos simulados de loja: 300 mil vendas, 1 milhão de
+itens e 10 mil produtos.
+
+| Operação                                          | Tempo (p95) |
+| ------------------------------------------------- | ----------- |
+| Consultar um produto pelo código de barras        | 0,4 ms      |
+| Recalcular um carrinho de 50 linhas com 50 combos | 1,5 ms      |
+| Finalizar uma venda completa                      | 5 ms        |
+| Buscar pelo nome entre 10 mil produtos            | 13 ms       |
+| Lucro de um mês, com 8 mil vendas                 | 0,15 s      |
+| Lucro de um ano, com 100 mil vendas               | 0,7 s       |
+
+Cada operação tem um limite, conferido por teste automático com `npm run perf`.
+
 ## Testes
 
-Mais de 1.000 testes automatizados cobrem regras de negócio, API, migrações de banco, tela e
-desempenho, com volume simulado de 10 mil produtos e 1 milhão de itens vendidos.
+Mais de 1.400 testes automatizados cobrem regras de negócio, API, migrações de banco, telas e
+desempenho. A cada mudança, o GitHub roda a verificação num Windows limpo: formatação, lint, tipos, o
+serviço em C#, as telas no Edge e o app do caixa em Electron.
 
 ```bash
 npm install
@@ -68,7 +91,8 @@ npm run check:fast   # formatação, lint, tipos e testes rápidos
 npm run check        # tudo, incluindo testes de tela e de desempenho
 ```
 
-A verificação completa roda no Windows, o sistema em que o PDV é usado.
+A verificação completa roda no Windows, o sistema em que o PDV é usado. As regras do projeto estão em
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Rodar em desenvolvimento
 
@@ -79,6 +103,11 @@ npm install
 npm run dev          # servidor em 8471 e interface em http://localhost:5173
 npm run seed:dev     # produtos, estoque e vendas de exemplo (com o servidor parado)
 ```
+
+## Versões e segurança
+
+O que mudou em cada versão está no [CHANGELOG.md](CHANGELOG.md). Para relatar uma falha de segurança
+em particular, veja [SECURITY.md](SECURITY.md).
 
 ## Licença
 
