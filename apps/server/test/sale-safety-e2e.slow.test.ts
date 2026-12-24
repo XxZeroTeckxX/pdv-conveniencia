@@ -22,7 +22,29 @@ const ICE = { name: 'Gelo em Cubo 5kg', code: '7891000100103', priceCents: 1500,
 const SALES = '**/api/sales';
 
 const edge = useEdge();
-const openStore = (): Promise<SalePage> => openSalePage(edge, [BEER, ICE]);
+
+/**
+ * Passa a desviar os pedidos da página, e só volta quando o desvio já vale. O `page.route` volta um
+ * instante antes: com o PC ocupado, a venda enviada logo em seguida ainda ia direto ao servidor, e
+ * entrava quando o teste queria segurar ou recusar.
+ */
+async function interceptRequests(page: Page): Promise<void> {
+  await page.route('**/desvio-de-teste', (route) => route.abort());
+  const goesDirect = (): Promise<boolean> =>
+    page.evaluate(() =>
+      fetch('/desvio-de-teste').then(
+        () => true,
+        () => false,
+      ),
+    );
+  while (await goesDirect()) await page.waitForTimeout(10);
+}
+
+async function openStore(): Promise<SalePage> {
+  const store = await openSalePage(edge, [BEER, ICE]);
+  await interceptRequests(store.page);
+  return store;
+}
 
 /** Põe o produto e deixa o pagamento em dinheiro pronto para concluir. */
 async function readyToFinish(page: Page): Promise<void> {
